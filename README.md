@@ -4,7 +4,7 @@
 
 Prints labels from Home Assistant on a Brother network label printer: today's date for leftovers, pantry jars, storage bins.
 
-[![Add to Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=vibribbonee&repository=ha-brother-label-printer&category=integration)
+[![Add to Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=oddgadgets&repository=ha-brother-label-printer&category=integration)
 
 <img src="docs/labels.jpg" alt="A 62 mm QL label and a 12 mm P-touch tape" width="640">
 
