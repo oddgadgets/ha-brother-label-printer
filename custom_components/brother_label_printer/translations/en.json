@@ -39,7 +39,7 @@
   },
   "exceptions": {
     "invalid_print_input": {
-      "message": "Provide exactly one of text, image_path, or blocks."
+      "message": "Give one thing to print: text, an image, or blocks."
     },
     "invalid_image_path": {
       "message": "Could not read the image under /config/www: {error}"
@@ -89,7 +89,7 @@
           "description": "The TZe tape in a PT-E550W."
         },
         "label_size": {
-          "name": "QL DK media",
+          "name": "QL label roll",
           "description": "The DK roll in a QL-710W."
         },
         "copies": {
