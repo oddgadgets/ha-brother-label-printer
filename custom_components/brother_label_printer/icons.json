@@ -3,5 +3,22 @@
     "print_label": {
       "service": "mdi:label-outline"
     }
+  },
+  "entity": {
+    "text": {
+      "label_text": {
+        "default": "mdi:form-textbox"
+      }
+    },
+    "switch": {
+      "add_date": {
+        "default": "mdi:calendar-today"
+      }
+    },
+    "button": {
+      "print": {
+        "default": "mdi:printer"
+      }
+    }
   }
 }

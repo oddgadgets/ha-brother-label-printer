@@ -46,6 +46,9 @@
     },
     "invalid_asset_path": {
       "message": "Could not read the image or font file under /config/www: {error}"
+    },
+    "nothing_to_print": {
+      "message": "Type the label text first."
     }
   },
   "services": {
@@ -92,6 +95,23 @@
         "copies": {
           "name": "Copies"
         }
+      }
+    }
+  },
+  "entity": {
+    "text": {
+      "label_text": {
+        "name": "Label text"
+      }
+    },
+    "switch": {
+      "add_date": {
+        "name": "Add today's date"
+      }
+    },
+    "button": {
+      "print": {
+        "name": "Print label"
       }
     }
   }

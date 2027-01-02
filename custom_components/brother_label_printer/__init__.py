@@ -29,10 +29,11 @@ from .const import (
     QL_MEDIA,
     SERVICE_PRINT_LABEL,
 )
+from .entity import QuickLabel
 from .printing import PT_TAPE_TYPES, print_label_job
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-PLATFORMS = [Platform.BINARY_SENSOR]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SWITCH, Platform.TEXT]
 BLOCK_SCHEMA = vol.Schema(
     {
         vol.Required("type"): vol.In(("text", "image", "spacer")),
@@ -151,48 +152,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     async def async_print_label(call: ServiceCall) -> None:
         entry = _get_printer_entry(hass, call.data.get(ATTR_CONFIG_ENTRY_ID))
-        text = call.data.get("text", "").strip()
-        image_path = call.data.get("image_path", "").strip()
-        blocks = call.data.get("blocks")
-        input_count = sum((bool(text), bool(image_path), blocks is not None))
-        if input_count != 1:
-            raise ServiceValidationError(
-                translation_domain=DOMAIN,
-                translation_key="invalid_print_input",
-            )
-        if blocks is not None and not blocks:
-            raise ServiceValidationError("Provide at least one Brother content block.")
-
-        try:
-            image_data = await _read_asset(hass, image_path, "invalid_image_path") if image_path else None
-            prepared_blocks = await _prepare_blocks(hass, blocks) if blocks is not None else None
-            model = entry.data[CONF_PRINTER_MODEL]
-            tape_width = str(call.data.get(CONF_TAPE_WIDTH_MM, entry.data[CONF_TAPE_WIDTH_MM]))
-            label_size = str(call.data.get(CONF_LABEL_SIZE, entry.data[CONF_LABEL_SIZE]))
-            if model == PT_MODEL and tape_width not in PT_TAPE_TYPES:
-                tape_width = DEFAULT_PT_TAPE_MM
-            if model != PT_MODEL and label_size not in QL_MEDIA:
-                label_size = DEFAULT_QL_MEDIA
-            async with _get_print_lock(hass, entry.entry_id):
-                await hass.async_add_executor_job(
-                    print_label_job,
-                    entry.data[CONF_HOST],
-                    entry.data[CONF_PORT],
-                    model,
-                    label_size,
-                    tape_width,
-                    text or None,
-                    image_data,
-                    call.data["copies"],
-                    call.data["alignment"],
-                    call.data["text_size"],
-                    call.data["bold"],
-                    prepared_blocks,
-                )
-        except ServiceValidationError:
-            raise
-        except Exception as err:
-            raise HomeAssistantError(f"Could not print to {entry.title}: {_why(err)}") from err
+        await async_print(hass, entry, call.data)
 
     hass.services.async_register(
         DOMAIN,
@@ -203,9 +163,56 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
+async def async_print(hass: HomeAssistant, entry: config_entries.ConfigEntry, data: dict) -> None:
+    """One print job, from the action or the device page's Print button."""
+    text = data.get("text", "").strip()
+    image_path = data.get("image_path", "").strip()
+    blocks = data.get("blocks")
+    input_count = sum((bool(text), bool(image_path), blocks is not None))
+    if input_count != 1:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="invalid_print_input",
+        )
+    if blocks is not None and not blocks:
+        raise ServiceValidationError("Provide at least one Brother content block.")
+
+    try:
+        image_data = await _read_asset(hass, image_path, "invalid_image_path") if image_path else None
+        prepared_blocks = await _prepare_blocks(hass, blocks) if blocks is not None else None
+        model = entry.data[CONF_PRINTER_MODEL]
+        tape_width = str(data.get(CONF_TAPE_WIDTH_MM, entry.data[CONF_TAPE_WIDTH_MM]))
+        label_size = str(data.get(CONF_LABEL_SIZE, entry.data[CONF_LABEL_SIZE]))
+        if model == PT_MODEL and tape_width not in PT_TAPE_TYPES:
+            tape_width = DEFAULT_PT_TAPE_MM
+        if model != PT_MODEL and label_size not in QL_MEDIA:
+            label_size = DEFAULT_QL_MEDIA
+        async with _get_print_lock(hass, entry.entry_id):
+            await hass.async_add_executor_job(
+                print_label_job,
+                entry.data[CONF_HOST],
+                entry.data[CONF_PORT],
+                model,
+                label_size,
+                tape_width,
+                text or None,
+                image_data,
+                data["copies"],
+                data["alignment"],
+                data["text_size"],
+                data["bold"],
+                prepared_blocks,
+            )
+    except ServiceValidationError:
+        raise
+    except Exception as err:
+        raise HomeAssistantError(f"Could not print to {entry.title}: {_why(err)}") from err
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: config_entries.ConfigEntry) -> bool:
     """A config entry represents a single network printer."""
     _drop_address_from_title(hass, entry)
+    entry.runtime_data = QuickLabel()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 

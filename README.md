@@ -22,6 +22,10 @@ An **Online** sensor shows whether the printer can be reached, and the printer i
 
 ## Print
 
+On the printer's device page: type the **Label text**, press **Print label**. **Add today's date** puts the date (02 JAN) on the line below; with no text, you get just the date.
+
+From automations, scripts or an NFC tag:
+
 ```yaml
 action: brother_label_printer.print_label
 data:
